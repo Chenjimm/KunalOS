@@ -10,7 +10,7 @@ NASMFLAGS := -f elf32 -w-reloc-abs-dword -w-reloc-rel-dword
 LDFLAGS   := -m elf_i386 -T linker.ld
 GCCFLAGS  := -Wall -Wextra -m32 -ffreestanding -fno-pic -fno-stack-protector -fno-builtin  -c
 
-OBJS      := boot.o stage2.o kernel.o VGA.o asmfunc.o serial_port.o asm.o
+OBJS      := boot.o stage2.o kernel.o VGA.o asmfunc.o serial_port.o asm.o idt.o
 BOOT_ELF  := boot.elf
 BOOT_BIN  := boot.bin
 IMAGE     := os.img
@@ -40,6 +40,9 @@ VGA.o: $(ROOT)/kernel/VGA.c
 	$(GCC) $(GCCFLAGS) $< -o $@
 
 serial_port.o: $(ROOT)/kernel/serial_port.c
+	$(GCC) $(GCCFLAGS) $< -o $@
+
+idt.o: $(ROOT)/kernel/idt.c
 	$(GCC) $(GCCFLAGS) $< -o $@
 
 $(BOOT_ELF): $(OBJS) linker.ld
