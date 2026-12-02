@@ -6,7 +6,7 @@ QEMU      := qemu-system-i386
 
 ROOT      := ..
 
-NASMFLAGS := -f elf32 -Wall -w-reloc-abs-word
+NASMFLAGS := -f elf32 -w-reloc-abs-dword -w-reloc-rel-dword
 LDFLAGS   := -m elf_i386 -T linker.ld
 GCCFLAGS  := -Wall -Wextra -m32 -ffreestanding -fno-pic -fno-stack-protector -fno-builtin  -c
 
