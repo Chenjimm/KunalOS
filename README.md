@@ -1,5 +1,5 @@
 # KunalOS
-This operating system was written out of interest.
+A 32bit OS
 
 ## Dependencies
 - qemu
@@ -16,4 +16,4 @@ cd build
 make
 ```
 
-You can also use `make run` to run the operating system and `make clean` to clean up files.
+You can also use `make run` to run the operating system by qemu and `make clean` to clean up files.

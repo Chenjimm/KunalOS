@@ -20,4 +20,3 @@ inb(uint16 port)
                    : "memory");
     return ret;
 }
-
