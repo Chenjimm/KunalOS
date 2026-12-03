@@ -1,5 +1,11 @@
+; ---extern---
+
+extern IrqHandle
 extern ExceptionHandler
 
+; ---func define---
+
+; 用宏定义前32(0x20)个中断项
 %macro IsrErrStub 1
 IsrStub%+%1:
     call ExceptionHandler
@@ -11,6 +17,47 @@ IsrStub%+%1:
     call ExceptionHandler
     iret
 %endmacro
+
+%macro ISR_NOERR 1
+global isr%+%1
+isr%+%1:
+	push dword 0 ; Fake error code
+	push dword %1
+	jmp IrqRoutine
+%endmacro
+
+%macro ISR_ERR 1
+global isr%+%1
+isr%+%1:
+	push dword %1
+	call IrqRoutine
+%endmacro
+
+IrqRoutine:
+	pusha
+	push ds
+	push es
+	push fs
+	push gs
+
+	mov ax, 0x10
+	mov ds, ax
+	mov es, ax
+	mov	fs, ax
+	mov gs, ax
+
+	push esp
+	call IrqHandle
+	add esp, 4
+
+	pop gs
+	pop fs
+	pop es
+	pop ds
+	popa
+	add esp, 8
+
+	iret
 
 IsrNoErrStub 0
 IsrNoErrStub 1
@@ -45,6 +92,8 @@ IsrNoErrStub 29
 IsrErrStub    30
 IsrNoErrStub 31
 
+ISR_NOERR 32
+
 global IsrStubTable
 IsrStubTable:
 %assign i 0 
@@ -52,3 +101,4 @@ IsrStubTable:
     dd IsrStub%+i ; use DQ instead if targeting 64-bit
 %assign i i+1 
 %endrep
+	dd isr32

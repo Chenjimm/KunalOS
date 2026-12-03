@@ -36,8 +36,6 @@ InitPic(int Offset1, int Offset2)
 	// 取消屏蔽中断
 	outb(PIC1_DATA, 0);
 	outb(PIC2_DATA, 0);
-
-	SerialPutChar('S');
 }
 
 void
