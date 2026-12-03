@@ -1,5 +1,25 @@
 #include <stdarg.h>
 
+// type
+typedef char  int8;
+typedef short int16;
+typedef int   int32;
+
+typedef unsigned char  uint8;
+typedef unsigned short uint16;
+typedef unsigned int   uint32;
+
+
+// asmfunc
+void
+outb(uint16 port, uint8 val);
+
+uint8
+inb(uint16 port);
+
+void
+io_wait(void);
+
 // VAG
 #define VGA_BLACK         0x0
 #define VGA_BLUE          0x1
@@ -17,14 +37,6 @@
 #define VGA_LIGHT_MAGENTA 0xd
 #define VGA_YELLOW        0xe
 #define VGA_WHITE         0xf
-
-typedef char  int8;
-typedef short int16;
-typedef int   int32;
-
-typedef unsigned char  uint8;
-typedef unsigned short uint16;
-typedef unsigned int   uint32;
 
 typedef struct vector {
 	int X;
@@ -57,12 +69,6 @@ VGAPrintf(vector *VGACursor, char* String, ...);
 
 // Serial Port
 #define PORT 0x3f8 // COM1 base address
-
-void
-outb(uint16 port, uint8 val);
-
-uint8
-inb(uint16 port);
 
 int
 InitSerialPort();

@@ -20,3 +20,9 @@ inb(uint16 port)
                    : "memory");
     return ret;
 }
+
+void
+io_wait(void)
+{
+    outb(0x80, 0);
+}
