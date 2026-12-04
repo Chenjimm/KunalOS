@@ -1,5 +1,5 @@
 # KunalOS
-A 32bit OS
+An operating system written for educational purposes.
 
 ## Dependencies
 - qemu
