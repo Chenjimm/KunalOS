@@ -34,12 +34,11 @@ InitIdt(void)
 	IdtR.Base = (uint32)&Idt[0];
 	IdtR.Limit = (uint16)sizeof(idt_entry)*IDT_MAX_DESCRIPTORS - 1;
 
-	for(int Entry = 0; Entry <= 32; Entry++)
+	for(int Entry = 0; Entry <= 33; Entry++)
 	{
 		SetIdtDescriptor(Entry, IsrStubTable[Entry], 0x8e);
 	}
 
 	__asm__ volatile ("lidt %0" : : "m"(IdtR)); // load the new IDT
-    __asm__ volatile ("sti"); // set the interrupt flag
 }
 

@@ -20,6 +20,12 @@ inb(uint16 port);
 void
 io_wait(void);
 
+uint32
+save_flag();
+
+void
+restore_flag(uint32 Flags);
+
 // FIFO
 typedef struct fifo {
 	uint8 *Buffer;

@@ -93,6 +93,7 @@ IsrErrStub    30
 IsrNoErrStub 31
 
 ISR_NOERR 32
+ISR_NOERR 33
 
 global IsrStubTable
 IsrStubTable:
@@ -102,3 +103,4 @@ IsrStubTable:
 %assign i i+1 
 %endrep
 	dd isr32
+	dd isr33

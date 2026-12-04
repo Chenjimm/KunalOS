@@ -26,3 +26,30 @@ io_wait(void)
 {
     outb(0x80, 0);
 }
+
+uint32
+save_flag()
+{
+	uint32 Flags;
+    __asm__ __volatile__(
+        "pushfl\n\t"
+        "popl %0\n\t"
+        "cli"
+        : "=r"(Flags)
+        :
+        : "memory", "cc"
+    );
+    return Flags;
+}
+
+void
+restore_flag(uint32 Flags)
+{
+	__asm__ __volatile__(
+        "pushl %0\n\t"
+        "popfl"
+        :
+        : "r"(Flags)
+        : "memory", "cc"
+    );
+}

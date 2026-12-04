@@ -28,9 +28,9 @@ PitHandle()
 void
 SetTimer(uint32 Timeout, fifo *Fifo, uint8 DoneData)
 {
-	asm("cli");
+	uint32 Flags = save_flag();
 	Timer.Timeout = Timeout;
 	Timer.Fifo = Fifo;
 	Timer.DoneData = DoneData;
-	asm("sti");
+	restore_flag(Flags);
 }

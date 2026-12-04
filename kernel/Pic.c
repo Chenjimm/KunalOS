@@ -34,8 +34,11 @@ InitPic(int Offset1, int Offset2)
 	io_wait();
 
 	// 取消屏蔽中断
-	outb(PIC1_DATA, 0);
-	outb(PIC2_DATA, 0);
+	outb(PIC1_DATA, 0xff);
+	outb(PIC2_DATA, 0xff);
+
+	CleanIrqMask(0);
+	CleanIrqMask(1);
 }
 
 void
@@ -70,7 +73,7 @@ CleanIrqMask(int IrqLine)
 		Port = PIC2;
 		IrqLine -= 8;
 	}
-	Value = inb(Port) | ~(1 << IrqLine);
+	Value = inb(Port) & ~(1 << IrqLine);
 	outb(Port, Value);
 }
 

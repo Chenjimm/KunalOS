@@ -43,9 +43,6 @@ kernel_main()
 	uint8 TimeoutBuffer[8] = {};
 	fifo TimeoutFifo = {};
 	FifoInitialization(&TimeoutFifo, TimeoutBuffer, 8);
-	SetTimer(100, &TimeoutFifo, 1);
-
-	VGAPrintf(&VGACursor, "Timeout set %d\n", Timer.Timeout);
 
 	for(;;)
 	{
@@ -53,6 +50,7 @@ kernel_main()
 		if(TimeoutFifo.ItemCount == 0)
 		{
 			asm volatile("sti");
+			asm volatile("hlt");
 		}
 		else
 		{

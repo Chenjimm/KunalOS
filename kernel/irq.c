@@ -12,5 +12,5 @@ IrqHandle(regs* Regs)
 			PitHandle();
 		} break;
 	}
-	SendPicEqi(Vector);
+	SendPicEqi(Vector - 32);
 }
