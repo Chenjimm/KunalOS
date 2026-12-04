@@ -36,12 +36,32 @@ kernel_main()
 	CloseBIOSCursor();
 	vector VGACursor = {0, 0};
 	VGAClearScreen(&VGACursor);
-
+	
 	VGAPrintf(&VGACursor, "Hello, %s!\n", "KunalOS");
 	KernelInitialization(&VGACursor);
 
+	uint8 TimeoutBuffer[8] = {};
+	fifo TimeoutFifo = {};
+	FifoInitialization(&TimeoutFifo, TimeoutBuffer, 8);
+	SetTimer(100, &TimeoutFifo, 1);
+
+	VGAPrintf(&VGACursor, "Timeout set %d\n", Timer.Timeout);
+
 	for(;;)
 	{
-		asm("hlt");
+		asm volatile("cli");
+		if(TimeoutFifo.ItemCount == 0)
+		{
+			asm volatile("sti");
+		}
+		else
+		{
+			if(TimeoutFifo.ItemCount > 0)
+			{
+				uint8 Item;
+				FifoGetItem(&TimeoutFifo, &Item);
+				VGAPrintf(&VGACursor, "Timer %d has expired\n", Item);
+			}
+		}
 	}
 }

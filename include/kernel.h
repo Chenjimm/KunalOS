@@ -20,6 +20,21 @@ inb(uint16 port);
 void
 io_wait(void);
 
+// FIFO
+typedef struct fifo {
+	uint8 *Buffer;
+	uint32 Size, WritePointer, ReadPointer, ItemCount;
+} fifo;
+
+void 
+FifoInitialization(fifo *Fifo, uint8 *Buffer, uint32 Size);
+
+int
+FifoPutItem(fifo *Fifo, uint8 Item);
+
+int
+FifoGetItem(fifo *Fifo, uint8 *Item);
+
 // VAG
 #define VGA_BLACK         0x0
 #define VGA_BLUE          0x1
@@ -183,7 +198,10 @@ IrqHandle(regs* Regs);
 
 // PIT
 typedef struct {
-	uint32 count;
+	uint32 Count;
+	uint32 Timeout;
+	fifo *Fifo;
+	uint8 DoneData;
 } timer;
 
 #define PIT_CTRL 0x43
@@ -195,17 +213,5 @@ InitPit();
 void
 PitHandle();
 
-// FIFO
-typedef struct fifo {
-	uint8 *Buffer;
-	uint32 Size, WritePointer, ReadPointer, ItemCount;
-} fifo;
-
-void 
-FifoInitialization(fifo *Fifo, uint8 *Buffer, uint32 Size);
-
-int
-FifoPutItem(fifo *Fifo, uint8 Item);
-
-int
-FifoGetItem(fifo *Fifo, uint8 *Item);
+void
+SetTimer(uint32 Timeout, fifo *Fifo, uint8 DoneData);

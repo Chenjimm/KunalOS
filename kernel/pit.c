@@ -8,11 +8,29 @@ InitPit()
 	outb(PIT_CTRL, 0x34);
 	outb(PIT_CNT0, 0x9c);
 	outb(PIT_CNT0, 0x2e);
-	Timer.count = 0;
+	Timer.Count = 0;
+	Timer.Timeout = 0;
+	return;
 }
 
 void
 PitHandle()
 {
-	Timer.count++;
+	Timer.Count++;
+	if(Timer.Timeout > 0)
+	{
+		Timer.Timeout--;
+		if(Timer.Timeout == 0) FifoPutItem(Timer.Fifo, Timer.DoneData);
+	}
+	return;
+}
+
+void
+SetTimer(uint32 Timeout, fifo *Fifo, uint8 DoneData)
+{
+	asm("cli");
+	Timer.Timeout = Timeout;
+	Timer.Fifo = Fifo;
+	Timer.DoneData = DoneData;
+	asm("sti");
 }
