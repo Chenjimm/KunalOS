@@ -221,3 +221,11 @@ PitHandle();
 
 void
 SetTimer(uint32 Timeout, fifo *Fifo, uint8 DoneData);
+
+// Keyboard
+typedef struct {
+	fifo KeyCodeFifo;
+} keyboard_info;
+
+void
+KeyboardHandle(void);

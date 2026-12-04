@@ -11,6 +11,11 @@ IrqHandle(regs* Regs)
 		{
 			PitHandle();
 		} break;
+
+		case 0x21:
+		{
+			KeyboardHandle();
+		} break;
 	}
 	SendPicEqi(Vector - 32);
 }
