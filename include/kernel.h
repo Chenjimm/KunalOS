@@ -168,3 +168,44 @@ SetIrqMask(int IrqLine);
 
 void
 CleanIrqMask(int IrqLine);
+
+// IRQ
+
+typedef struct {
+	uint32 gs, fs, es, ds;
+	uint32 edi, esi, ebp, esp, ebx, edx, ecx, eax;
+	uint32 Vector, ErrorCode;
+	uint32 eip, cs, eflags;
+} regs;
+
+void
+IrqHandle(regs* Regs);
+
+// PIT
+typedef struct {
+	uint32 count;
+} timer;
+
+#define PIT_CTRL 0x43
+#define PIT_CNT0 0x40
+
+void
+InitPit();
+
+void
+PitHandle();
+
+// FIFO
+typedef struct fifo {
+	uint8 *Buffer;
+	uint32 Size, WritePointer, ReadPointer, ItemCount;
+} fifo;
+
+void 
+FifoInitialization(fifo *Fifo, uint8 *Buffer, uint32 Size);
+
+int
+FifoPutItem(fifo *Fifo, uint8 Item);
+
+int
+FifoGetItem(fifo *Fifo, uint8 *Item);
