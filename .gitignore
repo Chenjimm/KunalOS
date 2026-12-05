@@ -3,3 +3,4 @@
 *.img
 *.o
 todo.txt
+.vscode/*
