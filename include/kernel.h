@@ -59,6 +59,8 @@ FifoGetItem(fifo *Fifo, uint8 *Item);
 #define VGA_YELLOW        0xe
 #define VGA_WHITE         0xf
 
+#define TAB 2
+
 typedef struct vector {
 	int X;
 	int Y;
@@ -223,9 +225,30 @@ void
 SetTimer(uint32 Timeout, fifo *Fifo, uint8 DoneData);
 
 // Keyboard
+
+// KeyCode
+#define LEFT_SHIFT 0x2a
+#define RIGHT_SHIFT 0x36
+#define LEFT_SHIFT 0x2a
+#define RIGHT_SHIFT 0x36
+#define CAPSLOCK_MAKECODE 0x3a
+
+// Flags
+#define KF0_RSHIFT      (1 << 0)   // 右 Shift 按下
+#define KF0_LSHIFT      (1 << 1)   // 左 Shift 按下
+#define KF0_CTRLACTIVE  (1 << 2)
+#define KF0_ALTACTIVE   (1 << 3)
+#define KF0_CAPSACTIVE  (1 << 6)   // CapsLock 切换状态
+								   //
+// KF1_CAPS 等用于 LED 状态跟踪
+
 typedef struct {
 	fifo KeyCodeFifo;
+	uint8 Flags;
 } keyboard_info;
 
 void
 KeyboardHandle(void);
+
+void
+KeyboardFlagHandle(uint8 Item, vector *VGACursor);

@@ -90,6 +90,13 @@ VGAPutChar(vector *VGACursor, unsigned char CharCode)
 	{
 		VGAChangeLine(VGACursor);
 	}
+	else if(CharCode == '\b')
+	{
+		if(VGACursor->X != 0)
+		{
+			VGACursor->X--;
+		}
+	}
 	else
 	{
 		VGAWriteChar(CharCode, VGA_WHITE, VGA_BLACK, *VGACursor);

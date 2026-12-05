@@ -3,6 +3,9 @@
 extern timer Timer;
 extern keyboard_info KeyboardInfo;
 
+extern const char keymap_shift[128];
+extern const char keymap_normal[128];
+
 void
 KernelInitialization(vector *VGACursor)
 {
@@ -69,7 +72,7 @@ kernel_main()
 			{
 				uint8 Item;
 				FifoGetItem(&KeyboardInfo.KeyCodeFifo, &Item);
-				VGAPrintf(&VGACursor, "Key: %x\n", Item);
+				KeyboardFlagHandle(Item, &VGACursor);
 			}
 		}
 	}
