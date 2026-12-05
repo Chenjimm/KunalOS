@@ -252,3 +252,7 @@ KeyboardHandle(void);
 
 void
 KeyboardFlagHandle(uint8 Item, vector *VGACursor);
+
+// Init
+void
+KernelInitialization(vector *VGACursor);

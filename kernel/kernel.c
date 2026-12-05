@@ -7,34 +7,6 @@ extern const char keymap_shift[128];
 extern const char keymap_normal[128];
 
 void
-KernelInitialization(vector *VGACursor)
-{
-	/*** 初始化 ***/
-	VGAPrintf(VGACursor, "\nKernel initialization:\n");
-	VGAPrintf(VGACursor, "---------------");
-	VGAPrintf(VGACursor, "---------------");
-	VGAPrintf(VGACursor, "---------------\n");
-
-	// 串口
-	InitSerialPort();
-	VGAPrintf(VGACursor, "Serial port initialization complete\n");
-
-	// IDT
-	InitIdt();
-	VGAPrintf(VGACursor, "IDT initialization complete\n");
-
-	// PIC
-	InitPic(0x20, 0x28); // IDT的第32项
-	VGAPrintf(VGACursor, "PIC initialization complete\n");
-
-	// PIT
-	InitPit();
-	VGAPrintf(VGACursor, "PIT initialization complete\n");
-
-	asm volatile("sti");
-}
-
-void
 kernel_main()
 {
 	CloseBIOSCursor();
