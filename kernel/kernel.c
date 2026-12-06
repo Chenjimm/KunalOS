@@ -6,6 +6,22 @@ extern keyboard_info KeyboardInfo;
 extern const char keymap_shift[128];
 extern const char keymap_normal[128];
 
+typedef struct bitmap_entry {
+	uint64 Base;
+	uint64 Length;
+	uint32 Type;
+	uint32 ACPI;
+} bitmap_entry;
+
+void
+DecodeBitmapEntry(vector *VGACursor)
+{
+	
+	volatile bitmap_entry *BitmapEntry = (volatile bitmap_entry *)0x500;
+
+	return;
+}
+
 void
 kernel_main()
 {
@@ -23,7 +39,8 @@ kernel_main()
 
 	uint8 KeyCodeBuffer[256] = {};
 	FifoInitialization(&KeyboardInfo.KeyCodeFifo, KeyCodeBuffer, 256);
-
+	
+	DecodeBitmapEntry(&VGACursor);
 	for(;;)
 	{
 		asm volatile("cli");

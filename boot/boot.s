@@ -1,7 +1,7 @@
 [bits 16]
 
 global start
-section .boot
+section .boot exec
 
 start:
 	xor ax, ax
@@ -12,6 +12,30 @@ start:
 
 	mov bx, hello_string
 	call print_start
+
+; 前提：es 已设为 0（或在此显式设置）
+e820_start:
+	mov ax, 0
+	mov es, ax
+	mov di, 0x500
+	xor ebx, ebx
+
+e820_loop:
+	mov eax, 0xE820
+	mov edx, 0x534D4150
+	mov ecx, 24
+	int 0x15
+
+	jc e820_done
+
+	add di, 24
+	test ebx, ebx
+	jnz e820_loop
+
+e820_done:
+	; 条目数 = (DI - 0x8000) / 24
+	mov [0x7FFC], di
+
 
 load_disk:
 	mov si, dap
@@ -31,6 +55,7 @@ dap:
 
 disk:
 	db 1
+
 
 error:
 	hlt

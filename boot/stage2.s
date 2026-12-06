@@ -1,7 +1,7 @@
 [bits 16]
 
 global stage2_start
-section .stage2
+section .stage2 exec
 
 stage2_start:
 	mov bx, load_success_string
@@ -14,11 +14,11 @@ stage2_start:
 	mov bx, a20_success
 
 ; clear screen
-	mov ax, 0x0600
-	mov bx, 0x0700
-	mov cx, 0
-	mov dx, 0x184f
-	int 0x10
+	; mov ax, 0x0600
+	; mov bx, 0x0700
+	; mov cx, 0
+	; mov dx, 0x184f
+	; int 0x10
 
 	call print_start
 
