@@ -6,18 +6,24 @@ extern keyboard_info KeyboardInfo;
 extern const char keymap_shift[128];
 extern const char keymap_normal[128];
 
-typedef struct bitmap_entry {
+typedef struct e820entry {
 	uint64 Base;
 	uint64 Length;
 	uint32 Type;
 	uint32 ACPI;
-} bitmap_entry;
+} e820entry;
 
 void
-DecodeBitmapEntry(vector *VGACursor)
+DecodeE820Entry(vector *VGACursor)
 {
 	
-	volatile bitmap_entry *BitmapEntry = (volatile bitmap_entry *)0x500;
+	volatile uint32 * E820EndAddress = (volatile uint32 *)0x4FC;
+	uint32 EntryCount = (*E820EndAddress - 0x500) / 24;
+	for(int i = 0; i < EntryCount; i++)
+	{
+		volatile e820entry *E820Entry = (volatile e820entry *)0x500 + i;
+		VGAPrintf(VGACursor, "%d: Type = %d\n", i, E820Entry->Type);
+	}
 
 	return;
 }
@@ -40,7 +46,7 @@ kernel_main()
 	uint8 KeyCodeBuffer[256] = {};
 	FifoInitialization(&KeyboardInfo.KeyCodeFifo, KeyCodeBuffer, 256);
 	
-	DecodeBitmapEntry(&VGACursor);
+	DecodeE820Entry(&VGACursor);
 	for(;;)
 	{
 		asm volatile("cli");

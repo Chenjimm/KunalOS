@@ -33,8 +33,8 @@ e820_loop:
 	jnz e820_loop
 
 e820_done:
-	; 条目数 = (DI - 0x8000) / 24
-	mov [0x7FFC], di
+	; 条目数 = (DI - 0x500) / 24
+	mov [0x4FC], di
 
 
 load_disk:
