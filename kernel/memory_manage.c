@@ -17,10 +17,11 @@ AllocPage(uint32 Page, uint8 *Bitmap, uint32 BitmapSize)
 	uint32 BitmapEntry = Page / 8;
 	if(BitmapEntry >= BitmapSize) return 1;
 	uint32 BitmapBit = Page % 8;
-	uint32 PageStatus = (Bitmap[BitmapEntry] >> BitmapBit) & 1u;
+	uint32 PageStatus = BYTE_GET_BIT(Bitmap[BitmapEntry], BitmapBit);
 	if(PageStatus == 0)
 	{
-		Bitmap[BitmapEntry] |= 1u << BitmapBit;
+		// Bitmap[BitmapEntry] |= 1u << BitmapBit;
+		BYTE_SET_BIT(Bitmap[BitmapEntry], BitmapBit);
 		return 0;
 	}
 	else
@@ -35,10 +36,10 @@ FreePage(uint32 Page, uint8 *Bitmap, uint32 BitmapSize)
 	uint32 BitmapEntry = Page / 8;
 	if(BitmapEntry >= BitmapSize) return 1;
 	uint32 BitmapBit = Page % 8;
-	uint32 PageStatus = (Bitmap[BitmapEntry] >> BitmapBit) & 1u;
+	uint32 PageStatus = BYTE_GET_BIT(Bitmap[BitmapEntry], BitmapBit);
 	if(PageStatus == 1)
 	{
-		Bitmap[BitmapEntry] &= ~(1u << BitmapBit);
+		BYTE_CLEAN_BIT(Bitmap[BitmapEntry], BitmapBit);
 		return 0;
 	}
 	else

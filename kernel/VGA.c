@@ -170,12 +170,6 @@ VGAPrintf(vector *VGACursor, char* String, ...)
 					uint32 Value = va_arg(ArgsPointer, uint32);
 					char Index[] = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 					char Format[256] = {};
-					if(Value < 0)
-					{
-						VGAPutChar(VGACursor, '-');
-						Value = -Value;
-					}
-
 					int Length = 0;
 					do
 					{

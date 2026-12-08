@@ -11,7 +11,7 @@ CountBitSize(uint32 Length)
 uint32
 E820EntryDecode(vector *VGACursor, uint32 *Base, uint32 *Length)
 {
-	volatile uint32 * E820EndAddress = (volatile uint32 *)0x4FC;
+	volatile uint32 * E820EndAddress = (volatile uint32 *)E820End_ADDRESS_POINTER;
 	uint32 EntryCount = (*E820EndAddress - E820ADDRESS) / 24;
 	for(uint32 i = 0; i < EntryCount; i++)
 	{

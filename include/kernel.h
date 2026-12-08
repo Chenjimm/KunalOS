@@ -260,6 +260,8 @@ KernelInitialization(vector *VGACursor);
 // E820
 #define E820ADDRESS 0x500
 
+#define E820End_ADDRESS_POINTER 0x4ec
+
 typedef struct e820entry {
 	uint32 Base2;
 	uint32 Base1;
@@ -276,6 +278,10 @@ uint32
 E820EntryDecode(vector *VGACursor, uint32 *Base, uint32 *Length);
 
 // Memory Manage
+
+#define BYTE_GET_BIT(Byte, Bit)   ((Byte >> Bit) & 1u)
+#define BYTE_SET_BIT(Byte, Bit)   (Byte |= 1u << Bit)
+#define BYTE_CLEAN_BIT(Byte, Bit) (Byte &= ~(1u << Bit))
 
 uint32
 MemorySetZero(void *ArrayAddress, uint32 Count);
