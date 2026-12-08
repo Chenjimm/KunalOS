@@ -258,10 +258,13 @@ void
 KernelInitialization(vector *VGACursor);
 
 // E820
-#define E820ADDRESS 0x500
 
+// 设置[es:di] = 0x500 设置内存分布项写入的位置（见boot.s）
+#define E820ADDRESS 0x500
+// 将di写入0x4ec，di的值为内存分布项的长度（见boot.s）
 #define E820End_ADDRESS_POINTER 0x4ec
 
+// 根据e820设置的内存分布项结构体
 typedef struct e820entry {
 	uint32 Base2;
 	uint32 Base1;
@@ -271,9 +274,11 @@ typedef struct e820entry {
 	uint32 Acpi;
 } e820entry;
 
+// 返回总字节需要用多少字节被管理
 uint32
 CountBitSize(uint32 Length);
 
+// 解析内存分布项，并返回Bitmap所需要的字节数
 uint32
 E820EntryDecode(uint32 *Base, uint32 *Length);
 
