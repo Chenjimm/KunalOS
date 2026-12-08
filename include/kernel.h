@@ -256,3 +256,32 @@ KeyboardFlagHandle(uint8 Item, vector *VGACursor);
 // Init
 void
 KernelInitialization(vector *VGACursor);
+
+// E820
+#define E820ADDRESS 0x500
+
+typedef struct e820entry {
+	uint32 Base2;
+	uint32 Base1;
+	uint32 Length2;
+	uint32 Length1;
+	uint32 Type;
+	uint32 Acpi;
+} e820entry;
+
+uint32
+CountBitSize(uint32 Length);
+
+uint32
+E820EntryDecode(vector *VGACursor, uint32 *Base, uint32 *Length);
+
+// Memory Manage
+
+uint32
+MemorySetZero(void *ArrayAddress, uint32 Count);
+
+uint32
+AllocPage(uint32 Page, uint8 *Bitmap, uint32 BitmapSize);
+
+uint32
+FreePage(uint32 Page, uint8 *Bitmap, uint32 BitmapSize);
