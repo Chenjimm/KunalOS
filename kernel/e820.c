@@ -9,7 +9,7 @@ CountBitSize(uint32 Length)
 }
 
 uint32
-E820EntryDecode(vector *VGACursor, uint32 *Base, uint32 *Length)
+E820EntryDecode(uint32 *Base, uint32 *Length)
 {
 	volatile uint32 * E820EndAddress = (volatile uint32 *)E820End_ADDRESS_POINTER;
 	uint32 EntryCount = (*E820EndAddress - E820ADDRESS) / 24;
@@ -18,7 +18,6 @@ E820EntryDecode(vector *VGACursor, uint32 *Base, uint32 *Length)
 		volatile e820entry *E820Entry = (volatile e820entry *)0x500 + i;
 		if((i > 0 && E820Entry->Type == 1) && (!E820Entry->Base1))
 		{
-			VGAPrintf(VGACursor, "Allocate Base %U, Length %U, Type %d\n", E820Entry->Base2, E820Entry->Length2 ,E820Entry->Type);
 			*Base = E820Entry->Base1;
 			*Length = E820Entry->Length1;
 			return CountBitSize(E820Entry->Length2);

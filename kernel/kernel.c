@@ -24,18 +24,19 @@ kernel_main()
 	uint8 KeyCodeBuffer[256] = {};
 	FifoInitialization(&KeyboardInfo.KeyCodeFifo, KeyCodeBuffer, 256);
 	
-	uint32 MemoryBase, MemoryLength;
-	uint32 BitmapSize = E820EntryDecode(&VGACursor, &MemoryBase, &MemoryLength);
-	uint8 Bitmap[BitmapSize];
-	VGAPrintf(&VGACursor, "BitmapSize %d\n", BitmapSize);
-	MemorySetZero(Bitmap, BitmapSize);
-	VGAPrintf(&VGACursor, "AllocPage 1      : %U\n", AllocPage(1, Bitmap, BitmapSize));
-	VGAPrintf(&VGACursor, "AllocPage 1 Again: %U\n", AllocPage(1, Bitmap, BitmapSize));
-	VGAPrintf(&VGACursor, "AllocPage 982681 : %U\n", AllocPage(982681, Bitmap, BitmapSize));
-	VGAPrintf(&VGACursor, "FreePage 1       : %U\n", FreePage(1, Bitmap, BitmapSize));
-	VGAPrintf(&VGACursor, "FreePage 2       : %U\n", FreePage(2, Bitmap, BitmapSize));
-	VGAPrintf(&VGACursor, "FreePage 999999 : %U\n", FreePage(999999, Bitmap, BitmapSize));
-	VGAPrintf(&VGACursor, "AllocPage 1      : %U\n", AllocPage(1, Bitmap, BitmapSize));
+	bitmap Bitmap;
+	Bitmap.Size = E820EntryDecode(&Bitmap.Base, &Bitmap.Length);
+	uint8 Buffer[Bitmap.Size]; 
+	Bitmap.Buffer = Buffer;
+	VGAPrintf(&VGACursor, "Size %d\n", Bitmap.Size);
+	MemorySetZero(Bitmap.Buffer, Bitmap.Size);
+	VGAPrintf(&VGACursor, "AllocPage 1      : %U\n", AllocPage(1, Bitmap));
+	VGAPrintf(&VGACursor, "AllocPage 1 Again: %U\n", AllocPage(1, Bitmap));
+	VGAPrintf(&VGACursor, "AllocPage 982681 : %U\n", AllocPage(982681, Bitmap));
+	VGAPrintf(&VGACursor, "FreePage 1       : %U\n", FreePage(1, Bitmap));
+	VGAPrintf(&VGACursor, "FreePage 2       : %U\n", FreePage(2, Bitmap));
+	VGAPrintf(&VGACursor, "FreePage 999999 : %U\n", FreePage(999999, Bitmap));
+	VGAPrintf(&VGACursor, "AllocPage 1      : %U\n", AllocPage(1, Bitmap));
 
 	for(;;)
 	{

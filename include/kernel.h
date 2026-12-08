@@ -275,9 +275,15 @@ uint32
 CountBitSize(uint32 Length);
 
 uint32
-E820EntryDecode(vector *VGACursor, uint32 *Base, uint32 *Length);
+E820EntryDecode(uint32 *Base, uint32 *Length);
 
 // Memory Manage
+
+typedef struct bitmap {
+	uint8 *Buffer;
+	uint32 Size;
+	uint32 Base, Length;
+} bitmap;
 
 #define BYTE_GET_BIT(Byte, Bit)   ((Byte >> Bit) & 1u)
 #define BYTE_SET_BIT(Byte, Bit)   (Byte |= 1u << Bit)
@@ -287,7 +293,7 @@ uint32
 MemorySetZero(void *ArrayAddress, uint32 Count);
 
 uint32
-AllocPage(uint32 Page, uint8 *Bitmap, uint32 BitmapSize);
+AllocPage(uint32 Page, bitmap Bitmap);
 
 uint32
-FreePage(uint32 Page, uint8 *Bitmap, uint32 BitmapSize);
+FreePage(uint32 Page, bitmap Bitmap);
