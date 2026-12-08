@@ -287,21 +287,30 @@ E820EntryDecode(uint32 *Base, uint32 *Length);
 
 // Memory Manage
 
+// Bitmap 结构体
 typedef struct bitmap {
 	uint8 *Buffer;
 	uint32 Size;
 	uint32 Base, Length;
 } bitmap;
 
+// BYTE_GET_BIT 获取一个字节的某一位
 #define BYTE_GET_BIT(Byte, Bit)   ((Byte >> Bit) & 1u)
+
+// BYTE_SET_BIT 将一个字节的某一位设置为1
 #define BYTE_SET_BIT(Byte, Bit)   (Byte |= 1u << Bit)
+
+// BYTE_CLEAN_BIT 将一个字节的某一位设置为0
 #define BYTE_CLEAN_BIT(Byte, Bit) (Byte &= ~(1u << Bit))
 
+// 将某个数组内0~Count字节设置为0, 帮助初始化(没有初始化函数)
 uint32
 MemorySetZero(void *ArrayAddress, uint32 Count);
 
+// 将Bitmap对应的Page设置为1，成功返回1，否则返回0
 uint32
 AllocPage(uint32 Page, bitmap Bitmap);
 
+// 将Bitmap对应的Page设置为0，成功返回1，否则返回0
 uint32
 FreePage(uint32 Page, bitmap Bitmap);
