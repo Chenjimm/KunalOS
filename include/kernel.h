@@ -274,6 +274,9 @@ typedef struct e820entry {
 	uint32 Acpi;
 } e820entry;
 
+// 一个页占多少字节(4KB)
+#define PAGE_BYTE 4096
+
 // 返回总字节需要用多少字节被管理
 uint32
 CountBitSize(uint32 Length);

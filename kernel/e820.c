@@ -3,7 +3,7 @@
 uint32
 CountBitSize(uint32 Length)
 {
-	uint32 TotalPage = Length / 4096;
+	uint32 TotalPage = Length / PAGE_BYTE;
 	uint32 TotalByte = TotalPage / 8;
 	return TotalByte;
 }
