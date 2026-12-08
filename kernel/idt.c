@@ -10,6 +10,7 @@ extern void* IsrStubTable[];
 void
 ExceptionHandler()
 {
+	SerialPutChar('I');
     __asm__ volatile ("cli; hlt");
 	while(1) __asm__ volatile ("hlt");
 }
@@ -25,7 +26,6 @@ SetIdtDescriptor(uint8 IdtIndex, void *Isr, uint8 Flags)
 	Descriptor->Attributes = Flags;
 	Descriptor->IsrHigh = (uint32)Isr >> 16;
 }
-
 
 void
 InitIdt(void)

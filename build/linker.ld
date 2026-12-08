@@ -33,7 +33,7 @@ SECTIONS
 	.bss : {
 	    *(.bss*)
 	    *(COMMON)
-
+		EndKernel = .;
 	}
 	/DISCARD/ : {
 		*(.comment)

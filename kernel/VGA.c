@@ -164,6 +164,33 @@ VGAPrintf(vector *VGACursor, char* String, ...)
 					}
 				} break;
 
+				case 'U':
+				{
+					int Base = 16;
+					uint32 Value = va_arg(ArgsPointer, uint32);
+					char Index[] = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+					char Format[256] = {};
+					if(Value < 0)
+					{
+						VGAPutChar(VGACursor, '-');
+						Value = -Value;
+					}
+
+					int Length = 0;
+					do
+					{
+						Format[Length++] = Index[Value%Base];
+						Value /= Base;
+					}
+					while(Value);
+					Length--;
+
+					for(int PrintIndex = Length; PrintIndex >= 0; PrintIndex--)
+					{
+						VGAPutChar(VGACursor, Format[PrintIndex]);
+					}
+				} break;
+
 				case 'x':
 				{
 					int Base = 16;
