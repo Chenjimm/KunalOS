@@ -6,6 +6,47 @@ extern keyboard_info KeyboardInfo;
 extern const char keymap_shift[128];
 extern const char keymap_normal[128];
 
+extern void EnablePageing(uint32 *PageDirectory);
+
+/* 
+ * 分页:
+ *	虚拟地址通过MMU转换成物理地址，而MMU又是通过操作系统创立的页表作为依据转换.
+ * 	为每个进程建立一个页表，切换进程时将页表寄存器的基地址寄存器指向页表.
+ * 	如果MMU未击中，则发起一个页错误中断
+ *
+ * 在x86的分页:
+ *	一个虚拟地址分为
+ *		1: Page Offset			12bit
+ *		2: Page Frame Enrty		10bit
+ *		1: Page Directory Entry	10bit
+ *
+ *	cr3寄存器的20位指向一个Page Directory，翻译地址流程:
+ *
+ *	cr3->Page Directory
+ *	Page Directory Entry -> Page Frame
+ *	Page Frame Entry -> Page
+ *	Page + Offset = 物理地址
+ *
+ *	一个页目录项 / 页表项都是32bit(4B):
+ *		1. 页表项 / 页帧号		20bit
+ *		2. 访问权限 / 其他配置	12bit
+ *
+ * 启动分页机制:
+ *	1. 让cr3指向页目录
+ *	2. 将cr0的最高位设置为0
+ *	3. 将cr4第4位设置为1
+ *
+ * 流程:
+ *	1. 先使用恒等分页创建页目录
+ * 	2. 启动分页机制
+ */
+
+// 虚拟地址用10位指向页目录项，2^1024
+#define PAGE_DIRECTORY_ENTRY_NUMBER 1024
+
+// 一个页目录项大小为32位
+typedef uint32 page_directory_entry;
+
 void
 kernel_main()
 {
@@ -37,6 +78,13 @@ kernel_main()
 	VGAPrintf(&VGACursor, "FreePage 2       : %U\n", FreePage(2, Bitmap));
 	VGAPrintf(&VGACursor, "FreePage 999999 : %U\n", FreePage(999999, Bitmap));
 	VGAPrintf(&VGACursor, "AllocPage 1      : %U\n", AllocPage(1, Bitmap));
+
+	// 创建一个页目录, 用MemorySetZero()初始化它
+	page_directory_entry PageDirectory[PAGE_DIRECTORY_ENTRY_NUMBER];
+	MemorySetZero(PageDirectory, 4 * PAGE_DIRECTORY_ENTRY_NUMBER);
+
+  // 启用分页机制
+  EnablePageing(PageDirectory);
 
 	for(;;)
 	{
