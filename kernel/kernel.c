@@ -107,8 +107,20 @@ kernel_main()
 	void *D = kmalloc(64);
 	VGAPrintf(&VGACursor, "A=0x%x B=0x%x C=0x%x D=0x%x\n",
           (uint32)A, (uint32)B, (uint32)C, (uint32)D);
+	SerialPrintf("A=0x%x B=0x%x C=0x%x D=0x%x\n",
+          (uint32)A, (uint32)B, (uint32)C, (uint32)D);
 	HeapDump(&VGACursor);
 
+	kfree(D);
+	kfree(C);
+	VGAPrintf(&VGACursor, "--- after free D, C ---\n");
+	SerialPrintf("--- after free D, C ---\n");
+	HeapDump(&VGACursor);
+	
+	kfree(A);
+	VGAPrintf(&VGACursor, "--- after free A ---\n");
+	SerialPrintf("--- after free A ---\n");
+	HeapDump(&VGACursor);
 	for(;;)
 	{
 		asm volatile("cli");
