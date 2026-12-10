@@ -332,4 +332,4 @@ void*
 kmalloc(uint32 Size);
 
 void
-kfree(uint32 *Pointer);
+kfree(void *Pointer);

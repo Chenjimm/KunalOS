@@ -100,9 +100,13 @@ kernel_main()
 	EnablePaging(PageDirectory);
 
 	InitHeap();
-	void* P = kmalloc(0x300000);
-	void* Q = kmalloc(8);
-	VGAPrintf(&VGACursor, "P = 0x%x, Q = 0x%x", (uint32)P, (uint32)Q);
+	void *A = kmalloc(8);
+	void *B = kmalloc(100);
+	void *C = kmalloc(16);
+	kfree(B);
+	void *D = kmalloc(64);
+	VGAPrintf(&VGACursor, "A=0x%x B=0x%x C=0x%x D=0x%x\n",
+          (uint32)A, (uint32)B, (uint32)C, (uint32)D);
 	for(;;)
 	{
 		asm volatile("cli");
