@@ -100,27 +100,42 @@ kernel_main()
 	EnablePaging(PageDirectory);
 
 	InitHeap();
-	void *A = kmalloc(8);
-	void *B = kmalloc(100);
-	void *C = kmalloc(16);
-	kfree(B);
-	void *D = kmalloc(64);
-	VGAPrintf(&VGACursor, "A=0x%x B=0x%x C=0x%x D=0x%x\n",
-          (uint32)A, (uint32)B, (uint32)C, (uint32)D);
-	SerialPrintf("A=0x%x B=0x%x C=0x%x D=0x%x\n",
-          (uint32)A, (uint32)B, (uint32)C, (uint32)D);
-	HeapDump(&VGACursor);
 
-	kfree(D);
-	kfree(C);
-	VGAPrintf(&VGACursor, "--- after free D, C ---\n");
-	SerialPrintf("--- after free D, C ---\n");
-	HeapDump(&VGACursor);
-	
-	kfree(A);
-	VGAPrintf(&VGACursor, "--- after free A ---\n");
-	SerialPrintf("--- after free A ---\n");
-	HeapDump(&VGACursor);
+#define STRESS_COUNT 16
+	void *Ptrs[STRESS_COUNT];
+
+	// 分配 16 块，并写入首尾标记
+	for(uint32 i = 0; i < STRESS_COUNT; i++)
+	{
+		Ptrs[i] = kmalloc((i + 1) * 8);
+		((uint8*)Ptrs[i])[0] = (uint8)(i + 1);
+		((uint8*)Ptrs[i])[(i + 1) * 8 - 1] = (uint8)(0xA0 + i);
+	}
+
+	// 检查块之间没有重叠
+	uint32 Corrupt = 0;
+	for(uint32 i = 0; i < STRESS_COUNT; i++)
+	{
+		if(((uint8*)Ptrs[i])[0] != (uint8)(i + 1) ||
+		   ((uint8*)Ptrs[i])[(i + 1) * 8 - 1] != (uint8)(0xA0 + i))
+			Corrupt++;
+	}
+	SerialPrintf("Corrupt=%d\n", Corrupt);
+
+	// 先释放奇数块，再释放偶数块
+	for(uint32 i = 1; i < STRESS_COUNT; i += 2) kfree(Ptrs[i]);
+	for(uint32 i = 0; i < STRESS_COUNT; i += 2) kfree(Ptrs[i]);
+	SerialPrintf("--- stress: all freed ---\n");
+	HeapDump();
+
+	// 申请整个堆，再确认下一次分配失败
+	void *All  = kmalloc(0x2FFFF0);
+	void *None = kmalloc(8);
+	SerialPrintf("All=0x%x None=0x%x\n", (uint32)All, (uint32)None);
+	kfree(All);
+
+	SerialPrintf("--- exact fit freed ---\n");
+	HeapDump();
 	for(;;)
 	{
 		asm volatile("cli");

@@ -341,4 +341,4 @@ void
 kfree(void *Pointer);
 
 void
-HeapDump(vector* VGACursor);
+HeapDump(void);
