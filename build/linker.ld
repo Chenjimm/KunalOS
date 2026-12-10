@@ -22,7 +22,6 @@ SECTIONS
 	ASSERT(SIZEOF(.stage2) <= 127 * 512, "stage2 is too large for the MBR to load")
 
 	. = 0x10000;
-	KernelStart = .;
 
 	.kernel : {
 	    KEEP(*(.kernel))
@@ -35,6 +34,7 @@ SECTIONS
 	    *(.bss*)
 	    *(COMMON)
 	}
+
 	/DISCARD/ : {
 		*(.comment)
 		*(.note*)

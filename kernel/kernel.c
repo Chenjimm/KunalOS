@@ -6,7 +6,7 @@ extern keyboard_info KeyboardInfo;
 extern const char keymap_shift[128];
 extern const char keymap_normal[128];
 
-void EnablePaging(uint32 PageDirectory);
+void EnablePaging(uint32 *PageDirectory);
 void UnableTLBVirtualAddress(uint32 *VirtualAddress);
 
 /* 
@@ -31,7 +31,7 @@ void UnableTLBVirtualAddress(uint32 *VirtualAddress);
  *	一个页目录项 / 页表项都是32bit(4B):
  *		1. 页表项 / 页帧号		20bit
  *		2. 访问权限 / 其他配置	12bit
-
+ *
  * 当更改PDT或PTE的映射时，要使用invlpg指令使TLB的Entry无效
  *
  * 启动分页机制:
@@ -40,23 +40,10 @@ void UnableTLBVirtualAddress(uint32 *VirtualAddress);
  *	3. 将cr4第4位设置为1
  *
  * 开启恒等分页流程:	(恒等分页：虚拟地址=物理地址, 最初始的分页)
- *	1. 先使用创建页目录
+ *	1. 先创建页目录
  * 	2. 启动分页机制
  */
 
-/*
- * 
- * 
- * 
- *
- *
- *
- *
- *
- *
- *
- *
- */
 
 void
 kernel_main()
@@ -96,10 +83,27 @@ kernel_main()
 	MemorySetZero(PageDirectory, 4 * PAGE_DIRECTORY_ENTRY_NUMBER);
 
 	// 启用分页机制
+	// 恒等分页的页目录项
+	// 位	    名称	        含义
+	// 31:12	页表物理地址	页表的物理基址（4KB 对齐，低 12 位恒为 0）
+	// 11:9		AVL				留给操作系统自由使用，CPU 不解释
+	// 8	    G	            此形态下被忽略；4KB 页的 global 属性看 PTE 的 G 位
+	// 7	    PS				必须为 0，表示“下面还有一级页表”
+	// 6	    —	            忽略/未定义（D 位只在 4MB 页里有意义）
+	// 5	    A	            Accessed，CPU 通过该项访问过页表时置 1
+	// 4	    PCD				1 = 禁止缓存（针对该页表）
+	// 3	    PWT	          	1 = 写直达（write-through），0 = 写回（write-back）
+	// 2	    U/S	          	0 = 仅特权态（CPL 0-2）；1 = 用户态（CPL 3）也可访问
+	// 1	    R/W	          	0 = 只读；1 = 可读写
+	// 0	    P	            1 = 该项有效；0 = 不存在，访问触发 #PF
 	PageDirectory[0] = 0x00000083; // 0~0x3FFFF
-	uint32 PageDirectoryphys = (uint32)PageDirectory;
-	EnablePaging(PageDirectoryphys);
+	EnablePaging(PageDirectory);
 
+	InitHeap();
+	void* A = kmalloc(8);
+	void* B = kmalloc(100);
+	void* C = kmalloc(16);
+	VGAPrintf(&VGACursor, "A = 0x%x, B = 0x%x, C = 0x%x", (uint32)A, (uint32)B, (uint32)C);
 	for(;;)
 	{
 		asm volatile("cli");

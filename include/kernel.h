@@ -322,3 +322,14 @@ FreePage(uint32 Page, bitmap Bitmap);
 
 // 一个页目录项大小为32位
 typedef uint32 page_directory_entry;
+
+/*** heap.c ***/
+
+void
+InitHeap();
+
+void*
+kmalloc(uint32 Size);
+
+void
+kfree(uint32 *Pointer);

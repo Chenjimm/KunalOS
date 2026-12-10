@@ -6,11 +6,12 @@ QEMU      := qemu-system-i386
 
 ROOT      := ..
 
-NASMFLAGS := -g -F dwarf -f elf32 -w-reloc-abs-dword -w-reloc-rel-dword
+NASMDEBUGFLAGS := -g -F dwarf -f elf32 -w-reloc-abs-dword -w-reloc-rel-dword
+NASMFLAGS := -f elf32 -w-reloc-abs-dword -w-reloc-rel-dword
 LDFLAGS   := -m elf_i386 -T linker.ld
-GCCFLAGS  := -g -Wall -Wextra -m32 -ffreestanding -fno-pic -fno-stack-protector -fno-builtin  -c
+GCCFLAGS  := -Wall -Wextra -m32 -ffreestanding -fno-pic -fno-stack-protector -fno-builtin  -c
 
-OBJS      := boot.o stage2.o kernel.o VGA.o asmfunc.o serial_port.o asm.o idt.o pic.o irq.o pit.o fifo.o keyboard.o init.o e820.o memory_manage.o
+OBJS      := boot.o stage2.o kernel.o VGA.o asmfunc.o serial_port.o asm.o idt.o pic.o irq.o pit.o fifo.o keyboard.o init.o e820.o memory_manage.o heap.o
 BOOT_ELF  := boot.elf
 BOOT_BIN  := boot.bin
 IMAGE     := os.img
@@ -69,6 +70,9 @@ e820.o: $(ROOT)/kernel/e820.c
 	$(GCC) $(GCCFLAGS) $< -o $@
 
 memory_manage.o: $(ROOT)/kernel/memory_manage.c
+	$(GCC) $(GCCFLAGS) $< -o $@
+
+heap.o: $(ROOT)/kernel/heap.c
 	$(GCC) $(GCCFLAGS) $< -o $@
 
 $(BOOT_ELF): $(OBJS) linker.ld
