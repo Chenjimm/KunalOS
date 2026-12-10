@@ -58,7 +58,8 @@ kmalloc(uint32 Size)
 				heap_block* NewHeapBlockPointer = (heap_block*)((uint8*)HeapPointer + sizeof(heap_block) + Size);
 				NewHeapBlockPointer->Size = (uint32)(RemainingSpace - sizeof(heap_block));
 				NewHeapBlockPointer->Free = 1;
-				NewHeapBlockPointer->Next = 0;
+				NewHeapBlockPointer->Next = HeapPointer->Next;
+				if(NewHeapBlockPointer->Next) NewHeapBlockPointer->Next->Prev = NewHeapBlockPointer;
 				NewHeapBlockPointer->Prev = HeapPointer;
 				HeapPointer->Next = NewHeapBlockPointer;
 			}
@@ -82,4 +83,16 @@ kfree(void *Pointer)
 	if(!Pointer) return;
 	heap_block* HeapPointer = (heap_block*)((uint8*)Pointer - sizeof(heap_block));
 	HeapPointer->Free = 1;
+}
+
+/*** 调试 ***/
+// 将堆块全部打印出来
+void
+HeapDump(vector* VGACursor)
+{
+	int32 Index = 0;
+	for(heap_block* HeapPointer = HeapHead; HeapPointer != 0; HeapPointer = HeapPointer->Next)
+	{
+		VGAPrintf(VGACursor, "[%d] Block: 0x%x Size: 0x%x Free: %d\n", Index++, HeapPointer, HeapPointer->Size, HeapPointer->Free);
+	}
 }

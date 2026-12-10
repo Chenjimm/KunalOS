@@ -333,3 +333,6 @@ kmalloc(uint32 Size);
 
 void
 kfree(void *Pointer);
+
+void
+HeapDump(vector* VGACursor);
