@@ -60,3 +60,127 @@ SerialPutChar(char a)
 	while(is_transmit_empty() == 0); // 等待直到缓冲区为空
    	outb(PORT, a);                    // 将字符写入发送缓冲区
 }
+
+void
+SerialPutString(char* String)
+{
+	int i = 0;
+	unsigned char Char = String[i];
+	while(Char!=0)
+	{
+		SerialPutChar(Char);
+		i++;
+		Char = String[i];
+	}
+}
+
+void
+SerialPrintf(char* String, ...)
+{
+	va_list ArgsPointer;
+	va_start(ArgsPointer, String);
+	int i = 0;
+	while(String[i] != 0)
+	{
+		char Char = String[i];
+		if(Char == '%')
+		{
+			i++;
+			Char = String[i];
+			switch(Char)
+			{
+				case 'd':
+				{
+					int Base = 10;
+					int Value = va_arg(ArgsPointer, int);
+					char Index[] = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+					char Format[256] = {};
+					if(Value < 0)
+					{
+						SerialPutChar('-');
+						Value = -Value;
+					}
+
+					int Length = 0;
+					do
+					{
+						Format[Length++] = Index[Value%Base];
+						Value /= Base;
+					}
+					while(Value);
+					Length--;
+
+					for(int PrintIndex = Length; PrintIndex >= 0; PrintIndex--)
+					{
+						SerialPutChar(Format[PrintIndex]);
+					}
+				} break;
+
+				case 'U':
+				{
+					int Base = 16;
+					uint32 Value = va_arg(ArgsPointer, uint32);
+					char Index[] = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+					char Format[256] = {};
+					int Length = 0;
+					do
+					{
+						Format[Length++] = Index[Value%Base];
+						Value /= Base;
+					}
+					while(Value);
+					Length--;
+
+					for(int PrintIndex = Length; PrintIndex >= 0; PrintIndex--)
+					{
+						SerialPutChar(Format[PrintIndex]);
+					}
+				} break;
+
+				case 'x':
+				{
+					int Base = 16;
+					int Value = va_arg(ArgsPointer, int);
+					char Index[] = "0123456789ABCDEF";
+					char Format[256] = {};
+					if(Value < 0)
+					{
+						SerialPutChar('-');
+						Value = -Value;
+					}
+
+					int Length = 0;
+					do
+					{
+						Format[Length++] = Index[Value%Base];
+						Value /= Base;
+					}
+					while(Value);
+					Length--;
+
+					for(int PrintIndex = Length; PrintIndex >= 0; PrintIndex--)
+					{
+						SerialPutChar(Format[PrintIndex]);
+					}
+				} break;
+
+				case 's':
+				{
+					char* Value = va_arg(ArgsPointer, char*);
+					SerialPutString(Value);
+				} break;
+
+				case 'c':
+				{
+					unsigned char Value = (unsigned char)va_arg(ArgsPointer, int);
+					SerialPutChar(Value);
+				} break;
+			}
+		}
+		else
+		{
+			SerialPutChar(Char);
+		}
+		i++;
+	}
+}

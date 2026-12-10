@@ -108,6 +108,12 @@ is_transmit_empty();
 void
 SerialPutChar(char a);
 
+void
+SerialPutString(char* String);
+
+void
+SerialPrintf(char* String, ...);
+
 // IDT
 // 创建IDT的目的是为了调用中断处理程序(ISR)
 // 中断发生时，CPU会根据中断读区IDT的条目(Entry)，调用ISR

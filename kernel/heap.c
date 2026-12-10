@@ -93,6 +93,7 @@ HeapDump(vector* VGACursor)
 	int32 Index = 0;
 	for(heap_block* HeapPointer = HeapHead; HeapPointer != 0; HeapPointer = HeapPointer->Next)
 	{
-		VGAPrintf(VGACursor, "[%d] Block: 0x%x Size: 0x%x Free: %d\n", Index++, HeapPointer, HeapPointer->Size, HeapPointer->Free);
+		VGAPrintf(VGACursor, "[%d] Block: 0x%x Size: 0x%x Free: %d\n", Index, HeapPointer, HeapPointer->Size, HeapPointer->Free);
+		SerialPrintf("[%d] Block: 0x%x Size: 0x%x Free: %d\n", Index++, HeapPointer, HeapPointer->Size, HeapPointer->Free);
 	}
 }
