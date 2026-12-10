@@ -31,9 +31,9 @@ InitHeap()
 void*
 kmalloc(uint32 Size)
 {
-	if(Size == 0) return(0);
+	if((Size == 0) || (Size > HEAP_END - HeapPointer)) return(0);
 	Size = ((Size + 7) / 8) * 8;
-	if(Size > HEAP_END) return(0);
+	if(Size > HEAP_END - HeapPointer) return(0);
 
 	uint32 OldHeapPointer = HeapPointer; HeapPointer += Size;
 	return (uint32*)OldHeapPointer;
