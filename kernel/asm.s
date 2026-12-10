@@ -5,28 +5,29 @@ extern ExceptionHandler
 
 ; ---func define---
 
-global EnablePageing
-EnablePageing:
-  pusha
-  push ebp
-  ; 让cr3指向页目录
-  mov ebp, esp
-  mov eax, [ebp+8]
-  mov cr3, eax
+global EnablePaging
+EnablePaging:
+  	push ebp
+  	mov ebp, esp
+	pusha
 
-  ; 将cr4第4位设置为1
-  mov eax, cr4
-  or eax, 0x00000010
-  mov cr4, eax
+  	; 让cr3指向页目录
+  	mov eax, [ebp+8]
+  	mov cr3, eax
+
+  	; 将cr4第4位设置为1
+  	mov eax, cr4
+  	or eax, 0x00000010
+  	mov cr4, eax
  
-  ; 将cr0的最高位设置为0
-  mov eax, cr0
-  or eax, 0x80000000
-  mov cr0, eax
+  	; 将cr0的最高位设置为1
+  	mov eax, cr0
+  	or eax, 0x80000000
+  	mov cr0, eax
 
-  pop ebp
-  popa
-  iret
+  	popa
+  	pop ebp
+  	ret
 
 ; 用宏定义前32(0x20)个中断项
 %macro IsrErrStub 1

@@ -314,3 +314,11 @@ AllocPage(uint32 Page, bitmap Bitmap);
 // 将Bitmap对应的Page设置为0，成功返回1，否则返回0
 uint32
 FreePage(uint32 Page, bitmap Bitmap);
+
+// Paging
+
+// 虚拟地址用10位指向页目录项，2^1024
+#define PAGE_DIRECTORY_ENTRY_NUMBER 1024
+
+// 一个页目录项大小为32位
+typedef uint32 page_directory_entry;

@@ -6,7 +6,8 @@ extern keyboard_info KeyboardInfo;
 extern const char keymap_shift[128];
 extern const char keymap_normal[128];
 
-extern void EnablePageing(uint32 *PageDirectory);
+void EnablePaging(uint32 PageDirectory);
+void UnableTLBVirtualAddress(uint32 *VirtualAddress);
 
 /* 
  * 分页:
@@ -30,22 +31,32 @@ extern void EnablePageing(uint32 *PageDirectory);
  *	一个页目录项 / 页表项都是32bit(4B):
  *		1. 页表项 / 页帧号		20bit
  *		2. 访问权限 / 其他配置	12bit
+
+ * 当更改PDT或PTE的映射时，要使用invlpg指令使TLB的Entry无效
  *
  * 启动分页机制:
  *	1. 让cr3指向页目录
  *	2. 将cr0的最高位设置为0
  *	3. 将cr4第4位设置为1
  *
- * 流程:
- *	1. 先使用恒等分页创建页目录
+ * 开启恒等分页流程:	(恒等分页：虚拟地址=物理地址, 最初始的分页)
+ *	1. 先使用创建页目录
  * 	2. 启动分页机制
  */
 
-// 虚拟地址用10位指向页目录项，2^1024
-#define PAGE_DIRECTORY_ENTRY_NUMBER 1024
-
-// 一个页目录项大小为32位
-typedef uint32 page_directory_entry;
+/*
+ * 
+ * 
+ * 
+ *
+ *
+ *
+ *
+ *
+ *
+ *
+ *
+ */
 
 void
 kernel_main()
@@ -80,11 +91,14 @@ kernel_main()
 	VGAPrintf(&VGACursor, "AllocPage 1      : %U\n", AllocPage(1, Bitmap));
 
 	// 创建一个页目录, 用MemorySetZero()初始化它
+	__attribute__((aligned(4096)))
 	page_directory_entry PageDirectory[PAGE_DIRECTORY_ENTRY_NUMBER];
 	MemorySetZero(PageDirectory, 4 * PAGE_DIRECTORY_ENTRY_NUMBER);
 
-  // 启用分页机制
-  EnablePageing(PageDirectory);
+	// 启用分页机制
+	PageDirectory[0] = 0x00000083; // 0~0x3FFFF
+	uint32 PageDirectoryphys = (uint32)PageDirectory;
+	EnablePaging(PageDirectoryphys);
 
 	for(;;)
 	{
